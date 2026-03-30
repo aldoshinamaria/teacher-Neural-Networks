@@ -1,0 +1,2561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Учитель&Нейросети</title>
+  <meta
+    name="description"
+    content="Учитель&Нейросети — практические генераторы, шаблоны и мини-сервисы для педагогов. Быстро собирайте проверочные, тесты, презентации, сообщения родителям, планы, справки и школьные тексты. Можно заказать инструмент или сайт под вашу задачу."
+  />
+
+  <style>
+    /* =========================
+       БАЗОВЫЕ ПЕРЕМЕННЫЕ / ТЕМА
+       ========================= */
+    :root {
+      --brand-1: #6c63ff;
+      --brand-2: #8f6bff;
+      --brand-3: #17c9a5;
+      --brand-4: #ffb84d;
+
+      --bg: #f6f7fb;
+      --bg-soft: #ffffff;
+      --bg-muted: #eef2ff;
+      --card: rgba(255, 255, 255, 0.82);
+
+      --text: #1f2533;
+      --text-soft: #667085;
+      --line: rgba(110, 122, 160, 0.18);
+
+      --shadow-xl: 0 24px 60px rgba(48, 59, 92, 0.12);
+      --shadow-lg: 0 16px 36px rgba(48, 59, 92, 0.10);
+      --shadow-md: 0 10px 24px rgba(48, 59, 92, 0.08);
+
+      --radius-xl: 30px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 14px;
+
+      --hero-gradient:
+        radial-gradient(circle at 10% 20%, rgba(108, 99, 255, 0.20), transparent 30%),
+        radial-gradient(circle at 85% 25%, rgba(23, 201, 165, 0.16), transparent 26%),
+        radial-gradient(circle at 70% 80%, rgba(255, 184, 77, 0.12), transparent 22%),
+        linear-gradient(135deg, rgba(108, 99, 255, 0.08), rgba(23, 201, 165, 0.06));
+
+      --glass-border: linear-gradient(
+        135deg,
+        rgba(255,255,255,0.7),
+        rgba(255,255,255,0.15)
+      );
+    }
+
+    body[data-theme="dark"] {
+      --bg: #0f1420;
+      --bg-soft: #151c2b;
+      --bg-muted: #1c2436;
+      --card: rgba(21, 28, 43, 0.72);
+
+      --text: #eef3ff;
+      --text-soft: #a8b3c9;
+      --line: rgba(173, 188, 223, 0.12);
+
+      --shadow-xl: 0 28px 80px rgba(0, 0, 0, 0.40);
+      --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.30);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.24);
+
+      --hero-gradient:
+        radial-gradient(circle at 10% 20%, rgba(108, 99, 255, 0.28), transparent 30%),
+        radial-gradient(circle at 85% 25%, rgba(23, 201, 165, 0.22), transparent 26%),
+        radial-gradient(circle at 70% 80%, rgba(255, 184, 77, 0.14), transparent 22%),
+        linear-gradient(135deg, rgba(108, 99, 255, 0.14), rgba(23, 201, 165, 0.08));
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(108, 99, 255, 0.04), transparent 22%),
+        radial-gradient(circle at bottom right, rgba(23, 201, 165, 0.04), transparent 24%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: -2;
+      border-radius: 999px;
+      filter: blur(80px);
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    body::before {
+      top: -120px;
+      left: -100px;
+      width: 340px;
+      height: 340px;
+      background: rgba(108, 99, 255, 0.12);
+    }
+
+    body::after {
+      bottom: -120px;
+      right: -100px;
+      width: 320px;
+      height: 320px;
+      background: rgba(23, 201, 165, 0.10);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .section {
+      padding: 84px 0;
+      position: relative;
+    }
+
+    .section-head {
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: clamp(30px, 4vw, 50px);
+      line-height: 1.04;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      max-width: 860px;
+    }
+
+    .section-subtitle {
+      margin: 0;
+      max-width: 780px;
+      font-size: 18px;
+      color: var(--text-soft);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      margin-bottom: 14px;
+      border-radius: 999px;
+      background: rgba(108, 99, 255, 0.10);
+      color: var(--brand-1);
+      border: 1px solid rgba(108, 99, 255, 0.18);
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+
+    .grid-2,
+    .grid-3,
+    .grid-4 {
+      display: grid;
+      gap: 20px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      overflow: hidden;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-xl);
+      border-color: rgba(108, 99, 255, 0.16);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: var(--glass-border);
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 50px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 800;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+      text-align: center;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+      box-shadow: 0 14px 30px rgba(108, 99, 255, 0.28);
+    }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text);
+      border-color: var(--line);
+    }
+
+    .btn-accent {
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand-3), var(--brand-1));
+      box-shadow: 0 14px 30px rgba(23, 201, 165, 0.24);
+    }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border-color: var(--line);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .chip {
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.56);
+      border: 1px solid var(--line);
+      color: var(--text-soft);
+      font-size: 14px;
+      font-weight: 700;
+      backdrop-filter: blur(10px);
+    }
+
+    body[data-theme="dark"] .chip {
+      background: rgba(255,255,255,0.03);
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 110;
+      background: rgba(246, 247, 251, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    body[data-theme="dark"] .header {
+      background: rgba(15, 20, 32, 0.60);
+    }
+
+    .header-inner {
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+
+    .logo-mark {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--brand-1), var(--brand-3));
+      box-shadow:
+        0 0 0 8px rgba(108, 99, 255, 0.10),
+        0 12px 24px rgba(108, 99, 255, 0.20);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav a {
+      color: var(--text-soft);
+      font-weight: 700;
+      transition: color 0.2s ease;
+      position: relative;
+    }
+
+    .nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -6px;
+      width: 0;
+      height: 2px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--brand-1), var(--brand-3));
+      transition: width 0.2s ease;
+    }
+
+    .nav a:hover {
+      color: var(--text);
+    }
+
+    .nav a:hover::after {
+      width: 100%;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .theme-toggle {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .hero {
+      padding: 54px 0 28px;
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .hero-main {
+      position: relative;
+      padding: 40px;
+      border-radius: 34px;
+      border: 1px solid var(--line);
+      background: var(--hero-gradient);
+      box-shadow: var(--shadow-xl);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .hero-main::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.36), rgba(255,255,255,0));
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    body[data-theme="dark"] .hero-main::before {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0));
+    }
+
+    .hero-title {
+      margin: 14px 0 16px;
+      font-size: clamp(38px, 6vw, 68px);
+      line-height: 0.95;
+      font-weight: 950;
+      letter-spacing: -0.055em;
+      max-width: 760px;
+    }
+
+    .hero-text {
+      margin: 0 0 22px;
+      font-size: 19px;
+      color: var(--text-soft);
+      max-width: 710px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .hero-side {
+      position: relative;
+      padding: 24px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .mini-mockup {
+      padding: 20px;
+      border-radius: 24px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .mini-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .mini-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(108, 99, 255, 0.35);
+    }
+
+    .mini-badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(23, 201, 165, 0.12);
+      color: var(--brand-3);
+      border: 1px solid rgba(23, 201, 165, 0.20);
+    }
+
+    .mockup-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .mock-card {
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-md);
+    }
+
+    .mock-card strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .mock-card p {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 14px;
+    }
+
+    .floating-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 12px;
+    }
+
+    .floating-card {
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.76);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(12px);
+    }
+
+    body[data-theme="dark"] .floating-card {
+      background: rgba(255,255,255,0.04);
+    }
+
+    .floating-card strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .floating-card span {
+      color: var(--text-soft);
+      font-size: 13px;
+    }
+
+    .info-card {
+      padding: 24px;
+    }
+
+    .info-card h3 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      line-height: 1.12;
+    }
+
+    .info-card p,
+    .info-card li {
+      color: var(--text-soft);
+    }
+
+    .info-card ul {
+      margin: 14px 0 0;
+      padding-left: 20px;
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      font-size: 18px;
+      background: linear-gradient(135deg, rgba(108,99,255,0.14), rgba(23,201,165,0.12));
+      border: 1px solid var(--line);
+    }
+
+    .tool-shell {
+      padding: 24px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 26px 0 18px;
+    }
+
+    .tab-btn {
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.65);
+      color: var(--text-soft);
+      cursor: pointer;
+      font-weight: 800;
+      transition: all 0.2s ease;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+    }
+
+    body[data-theme="dark"] .tab-btn {
+      background: rgba(255,255,255,0.03);
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+      border-color: transparent;
+      box-shadow: 0 12px 26px rgba(108,99,255,0.24);
+    }
+
+    .tool-panel {
+      display: none;
+      padding: 30px;
+    }
+
+    .tool-panel.active {
+      display: block;
+      animation: fadeUp 0.28s ease;
+    }
+
+    .tool-title {
+      margin: 0 0 8px;
+      font-size: 30px;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-weight: 900;
+    }
+
+    .tool-text {
+      margin: 0 0 20px;
+      color: var(--text-soft);
+      max-width: 760px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 52px;
+      padding: 13px 15px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.66);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.65);
+    }
+
+    body[data-theme="dark"] .field input,
+    body[data-theme="dark"] .field select,
+    body[data-theme="dark"] .field textarea {
+      background: rgba(255,255,255,0.03);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+
+    .field textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: rgba(108,99,255,0.38);
+      box-shadow:
+        0 0 0 5px rgba(108,99,255,0.10),
+        inset 0 1px 0 rgba(255,255,255,0.65);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .output-box {
+      margin-top: 22px;
+      padding: 22px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(108,99,255,0.06), rgba(23,201,165,0.04));
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-md);
+      display: none;
+    }
+
+    .output-box.show {
+      display: block;
+      animation: fadeUp 0.28s ease;
+    }
+
+    .output-box h4 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      line-height: 1.12;
+    }
+
+    .output-box pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      line-height: 1.68;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .success-note {
+      display: none;
+      margin-top: 10px;
+      color: var(--brand-3);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .success-note.show {
+      display: block;
+      animation: fadeUp 0.22s ease;
+    }
+
+    /* =========================
+       ТЕКСТОВЫЕ ПОДСКАЗКИ / ОШИБКИ ФОРМ
+       ========================= */
+    .helper-note {
+      margin-top: 10px;
+      color: var(--text-soft);
+      font-size: 14px;
+    }
+
+    .error-note {
+      display: none;
+      margin-top: 8px;
+      color: #d92d20;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .error-note.show {
+      display: block;
+      animation: fadeUp 0.22s ease;
+    }
+
+    .field input[aria-invalid="true"],
+    .field select[aria-invalid="true"],
+    .field textarea[aria-invalid="true"] {
+      border-color: rgba(217, 45, 32, 0.45);
+      box-shadow:
+        0 0 0 5px rgba(217, 45, 32, 0.10),
+        inset 0 1px 0 rgba(255,255,255,0.65);
+    }
+
+    /* =========================
+       FAQ (аккордеон)
+       ========================= */
+    .faq {
+      display: grid;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .faq details {
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .faq summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .faq summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq summary span {
+      color: var(--text-soft);
+      font-weight: 900;
+    }
+
+    .faq .faq-body {
+      padding: 0 18px 18px;
+      color: var(--text-soft);
+    }
+
+    .cta-section {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-wrap {
+      position: relative;
+      padding: 30px;
+      background:
+        radial-gradient(circle at top left, rgba(108,99,255,0.16), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(23,201,165,0.14), transparent 28%),
+        var(--card);
+    }
+
+    .cta-wrap::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 220px;
+      height: 220px;
+      border-radius: 999px;
+      background: rgba(255, 184, 77, 0.10);
+      filter: blur(40px);
+      pointer-events: none;
+    }
+
+    .request-box {
+      padding: 28px;
+    }
+
+    .simple-request-box {
+      padding: 28px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 28px;
+    }
+
+    .step-card {
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .step-number {
+      width: 46px;
+      height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 14px;
+      color: var(--brand-1);
+      background: rgba(108,99,255,0.10);
+      border: 1px solid rgba(108,99,255,0.14);
+    }
+
+    .step-card h3 {
+      margin: 0 0 10px;
+      font-size: 22px;
+    }
+
+    .step-card p {
+      margin: 0;
+      color: var(--text-soft);
+    }
+
+    .social-card {
+      padding: 24px;
+      text-align: center;
+    }
+
+    .social-badge {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 900;
+      background: linear-gradient(135deg, rgba(108,99,255,0.14), rgba(23,201,165,0.12));
+      border: 1px solid var(--line);
+    }
+
+    .social-card h3 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .social-card p {
+      margin: 0 0 16px;
+      color: var(--text-soft);
+    }
+
+    .course-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 24, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 300;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .course-modal.show {
+      display: flex;
+    }
+
+    /* Блокируем прокрутку страницы, пока открыта модалка */
+    body.modal-open {
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .course-modal-box {
+      width: min(540px, 100%);
+      padding: 28px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow-xl);
+      position: relative;
+    }
+
+    .course-modal-box h3 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .course-modal-box p {
+      margin: 0 0 16px;
+      color: var(--text-soft);
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg-soft);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .footer {
+      padding: 40px 0 48px;
+      border-top: 1px solid var(--line);
+      margin-top: 16px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .footer-brand strong {
+      display: block;
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .footer-brand p,
+    .footer-links a {
+      color: var(--text-soft);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    [data-reveal].revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 1020px) {
+      .hero-grid,
+      .grid-2,
+      .grid-3,
+      .grid-4,
+      .steps {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header-inner {
+        justify-content: center;
+        padding: 12px 0;
+      }
+
+      .nav,
+      .header-actions {
+        justify-content: center;
+      }
+
+      .hero-title {
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .section {
+        padding: 64px 0;
+      }
+
+      .hero {
+        padding-top: 30px;
+      }
+
+      .hero-main,
+      .tool-panel,
+      .hero-side,
+      .info-card,
+      .request-box,
+      .simple-request-box,
+      .step-card,
+      .social-card,
+      .cta-wrap,
+      .course-modal-box {
+        padding: 20px;
+      }
+
+      .hero-title {
+        font-size: 40px;
+      }
+
+      .tabs {
+        flex-direction: column;
+      }
+
+      .tab-btn {
+        width: 100%;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+      }
+
+      .floating-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light">
+
+  <header class="header">
+    <div class="container header-inner">
+      <a class="logo" href="#top">
+        <span class="logo-mark"></span>
+        <span>Учитель&Нейросети</span>
+      </a>
+
+      <nav class="nav">
+        <a href="#demo">Генераторы</a>
+        <a href="#pain">Задачи</a>
+        <a href="#custom">Под заказ</a>
+        <a href="#why">Почему не просто ChatGPT</a>
+        <a href="#courses">Обучение</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему">🌙</button>
+        <a class="btn btn-primary" href="#custom">Хочу инструмент под свою задачу</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- =========================
+         HERO: сильный первый экран
+         ========================= -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-main" data-reveal>
+          <div class="badge">Генераторы, шаблоны и мини‑сервисы для педагогов</div>
+
+          <h1 class="hero-title">
+            Меньше рутины — больше готовых материалов для уроков и школы
+          </h1>
+
+          <p class="hero-text">
+            Здесь вы быстро собираете основу для <strong>проверочных</strong>, <strong>самостоятельных</strong>, <strong>тестов</strong>, <strong>презентаций</strong>, <strong>карточек</strong> и <strong>объяснения темы</strong>.
+            А ещё — для <strong>сообщений родителям</strong>, <strong>классных часов</strong>, <strong>планов</strong>, <strong>справок</strong>, <strong>выступлений</strong> и других школьных текстов.
+            Можно <strong>попробовать демо</strong> или <strong>заказать инструмент/сайт</strong> под вашу роль и задачу.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#custom">Хочу упростить подготовку</a>
+            <a class="btn btn-secondary" href="#demo">Сначала попробую демо‑генераторы</a>
+          </div>
+
+          <div class="chip-row">
+            <span class="chip">Учитель‑предметник: проверочные, карточки, объяснения</span>
+            <span class="chip">Зам. директора: планы, справки, положения, сценарии</span>
+            <span class="chip">Классный руководитель: сообщения, классные часы, памятки</span>
+            <span class="chip">Сайты: курс, проект, страница продукта</span>
+          </div>
+        </div>
+
+        <aside class="hero-side" data-reveal>
+          <div class="mini-mockup">
+            <div class="mini-head">
+              <div class="mini-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="mini-badge">Демо</div>
+            </div>
+
+            <div class="mockup-stack">
+              <div class="mock-card">
+                <strong>Генератор промптов</strong>
+                <p>Собирает запрос так, чтобы ИИ выдал <strong>понятную заготовку</strong>, а не «общие слова».</p>
+              </div>
+
+              <div class="mock-card">
+                <strong>Генератор уроков</strong>
+                <p>Структура урока, этапы, задания, активность, рефлексия, домашнее задание.</p>
+              </div>
+
+              <div class="mock-card">
+                <strong>Генератор тестов и самостоятельных</strong>
+                <p>Тест/проверочная/самостоятельная + ответы и требования к уровню.</p>
+              </div>
+
+              <div class="mock-card">
+                <strong>Генератор презентаций</strong>
+                <p>План слайдов, формулировки для объяснения и вопросы для обсуждения.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="floating-cards">
+            <div class="floating-card">
+              <strong>Учитель</strong>
+              <span>Проверочные, карточки, презентации</span>
+            </div>
+            <div class="floating-card">
+              <strong>Заместитель директора</strong>
+              <span>Планы, справки, положения, выступления</span>
+            </div>
+            <div class="floating-card">
+              <strong>Классный руководитель</strong>
+              <span>Сообщения, классные часы, памятки</span>
+            </div>
+            <div class="floating-card">
+              <strong>Сайт</strong>
+              <span>Курс, проект, страница продукта</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="demo">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="badge">Демонстрация</div>
+          <h2 class="section-title">Попробуйте демо‑генераторы: быстрый старт без пустого листа</h2>
+          <p class="section-subtitle">
+            Эти формы не «отправляют заявку». Они <strong>честно формируют текст</strong>, который вы можете <strong>скопировать</strong> и отправить в любой мессенджер/почту.
+          </p>
+        </div>
+
+        <div class="card tool-shell" data-reveal>
+          <div class="tabs">
+            <button class="tab-btn active" type="button" data-tab="promptPanel">Генератор промптов</button>
+            <button class="tab-btn" type="button" data-tab="lessonPanel">Генератор уроков</button>
+            <button class="tab-btn" type="button" data-tab="testPanel">Генератор тестов и самостоятельных</button>
+            <button class="tab-btn" type="button" data-tab="presentationPanel">Генератор презентаций</button>
+          </div>
+
+          <div class="tool-panel active" id="promptPanel">
+            <h3 class="tool-title">Генератор промптов</h3>
+            <p class="tool-text">
+              Собирает промпт так, чтобы вы получили <strong>структуру и заготовку</strong> под школьную задачу (а не расплывчатый ответ).
+            </p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="promptSubject">Направление или роль</label>
+                <input id="promptSubject" type="text" placeholder="Например: математика / заместитель директора">
+              </div>
+
+              <div class="field">
+                <label for="promptClass">Класс / аудитория</label>
+                <input id="promptClass" type="text" placeholder="Например: 5 класс / педагоги / родители">
+              </div>
+
+              <div class="field">
+                <label for="promptTopic">Тема</label>
+                <input id="promptTopic" type="text" placeholder="Например: дроби / план воспитательной работы">
+              </div>
+
+              <div class="field">
+                <label for="promptGoal">Что нужно получить</label>
+                <input id="promptGoal" type="text" placeholder="Например: объяснение темы и 5 заданий">
+              </div>
+
+              <div class="field full">
+                <label for="promptExtra">Дополнительные пожелания</label>
+                <textarea id="promptExtra" placeholder="Например: объясни простым языком, добавь примеры и домашнее задание"></textarea>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn-primary" type="button" id="buildPromptBtn">Собрать промпт</button>
+              <button class="btn btn-secondary" type="button" id="copyPromptBtn">Копировать</button>
+              <button class="btn btn-ghost" type="button" id="clearPromptBtn">Очистить</button>
+            </div>
+
+            <div class="success-note" id="promptSuccess">Текст скопирован.</div>
+
+            <div class="output-box" id="promptOutputBox">
+              <h4>Готовый промпт</h4>
+              <pre id="promptOutput"></pre>
+            </div>
+          </div>
+
+          <div class="tool-panel" id="lessonPanel">
+            <h3 class="tool-title">Генератор уроков</h3>
+            <p class="tool-text">
+              Формирует основу урока: этапы, объяснение темы, задания, активность и домашнее задание.
+            </p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="lessonSubject">Предмет</label>
+                <input id="lessonSubject" type="text" placeholder="Например: литература">
+              </div>
+
+              <div class="field">
+                <label for="lessonClass">Класс</label>
+                <input id="lessonClass" type="text" placeholder="Например: 7 класс">
+              </div>
+
+              <div class="field">
+                <label for="lessonTopic">Тема урока</label>
+                <input id="lessonTopic" type="text" placeholder="Например: образ Тараса Бульбы">
+              </div>
+
+              <div class="field">
+                <label for="lessonType">Тип урока</label>
+                <select id="lessonType">
+                  <option>Изучение нового материала</option>
+                  <option>Закрепление</option>
+                  <option>Практическая работа</option>
+                  <option>Комбинированный урок</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="lessonAim">Цель урока</label>
+                <input id="lessonAim" type="text" placeholder="Например: раскрыть образ героя и его роль в произведении">
+              </div>
+
+              <div class="field">
+                <label for="lessonTime">Продолжительность</label>
+                <input id="lessonTime" type="text" placeholder="Например: 40 минут">
+              </div>
+
+              <div class="field full">
+                <label for="lessonDetails">Что обязательно включить</label>
+                <textarea id="lessonDetails" placeholder="Например: актуализацию знаний, групповую работу, рефлексию и домашнее задание"></textarea>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn-primary" type="button" id="buildLessonBtn">Сгенерировать</button>
+              <button class="btn btn-secondary" type="button" id="copyLessonBtn">Копировать</button>
+              <button class="btn btn-ghost" type="button" id="clearLessonBtn">Очистить</button>
+            </div>
+
+            <div class="success-note" id="lessonSuccess">Текст скопирован.</div>
+
+            <div class="output-box" id="lessonOutputBox">
+              <h4>Готовый шаблон урока</h4>
+              <pre id="lessonOutput"></pre>
+            </div>
+          </div>
+
+          <div class="tool-panel" id="testPanel">
+            <h3 class="tool-title">Генератор тестов и самостоятельных</h3>
+            <p class="tool-text">
+              Помогает быстро собрать запрос на <strong>тест</strong>, <strong>проверочную</strong> или <strong>самостоятельную</strong> с ответами.
+            </p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="testSubject">Предмет</label>
+                <input id="testSubject" type="text" placeholder="Например: история">
+              </div>
+
+              <div class="field">
+                <label for="testClass">Класс</label>
+                <input id="testClass" type="text" placeholder="Например: 8 класс">
+              </div>
+
+              <div class="field">
+                <label for="testTopic">Тема</label>
+                <input id="testTopic" type="text" placeholder="Например: реформы Петра I">
+              </div>
+
+              <div class="field">
+                <label for="testFormat">Формат</label>
+                <select id="testFormat">
+                  <option>Тест</option>
+                  <option>Самостоятельная работа</option>
+                  <option>Проверочная работа</option>
+                  <option>Смешанный формат</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="testCount">Количество заданий</label>
+                <input id="testCount" type="number" min="1" max="30" value="8">
+              </div>
+
+              <div class="field">
+                <label for="testLevel">Уровень</label>
+                <select id="testLevel">
+                  <option>Базовый</option>
+                  <option>Стандартный</option>
+                  <option>Повышенный</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <label for="testDetails">Дополнительные условия</label>
+                <textarea id="testDetails" placeholder="Например: добавь ответы отдельно, 2 задания с выбором ответа и 1 задание с развернутым ответом"></textarea>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn-primary" type="button" id="buildTestBtn">Сгенерировать</button>
+              <button class="btn btn-secondary" type="button" id="copyTestBtn">Копировать</button>
+              <button class="btn btn-ghost" type="button" id="clearTestBtn">Очистить</button>
+            </div>
+
+            <div class="success-note" id="testSuccess">Текст скопирован.</div>
+
+            <div class="output-box" id="testOutputBox">
+              <h4>Готовый запрос / шаблон</h4>
+              <pre id="testOutput"></pre>
+            </div>
+          </div>
+
+          <div class="tool-panel" id="presentationPanel">
+            <h3 class="tool-title">Генератор презентаций</h3>
+            <p class="tool-text">
+              Формирует запрос на структуру презентации: логика слайдов, ключевые формулировки и вопросы.
+            </p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="presSubject">Предмет</label>
+                <input id="presSubject" type="text" placeholder="Например: биология">
+              </div>
+
+              <div class="field">
+                <label for="presClass">Класс</label>
+                <input id="presClass" type="text" placeholder="Например: 6 класс">
+              </div>
+
+              <div class="field">
+                <label for="presTopic">Тема презентации</label>
+                <input id="presTopic" type="text" placeholder="Например: строение клетки">
+              </div>
+
+              <div class="field">
+                <label for="presSlides">Количество слайдов</label>
+                <input id="presSlides" type="number" min="3" max="30" value="8">
+              </div>
+
+              <div class="field">
+                <label for="presGoal">Цель презентации</label>
+                <input id="presGoal" type="text" placeholder="Например: объяснить тему на уроке">
+              </div>
+
+              <div class="field">
+                <label for="presStyle">Стиль</label>
+                <select id="presStyle">
+                  <option>Понятный и учебный</option>
+                  <option>Краткий и наглядный</option>
+                  <option>Более живой и вовлекающий</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <label for="presDetails">Что обязательно включить</label>
+                <textarea id="presDetails" placeholder="Например: определение, схему, 2 интересных факта и вопросы для обсуждения"></textarea>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn-primary" type="button" id="buildPresBtn">Сгенерировать</button>
+              <button class="btn btn-secondary" type="button" id="copyPresBtn">Копировать</button>
+              <button class="btn btn-ghost" type="button" id="clearPresBtn">Очистить</button>
+            </div>
+
+            <div class="success-note" id="presSuccess">Текст скопирован.</div>
+
+            <div class="output-box" id="presOutputBox">
+              <h4>Готовый шаблон презентации</h4>
+              <pre id="presOutput"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================
+         БЛОК БОЛЕЙ / СЦЕНАРИЕВ ЦА
+         ========================= -->
+    <section class="section" id="pain">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="badge">Школьная реальность</div>
+          <h2 class="section-title">Если узнаёте себя — вам сюда</h2>
+          <p class="section-subtitle">
+            Без «инфо‑стиля». Просто то, что чаще всего съедает время у педагогов и администрации.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">⏱️</div>
+            <h3>Много рутины</h3>
+            <p>Проверочные, тесты, презентации, карточки, объяснение темы — и всё «с нуля» снова и снова.</p>
+          </div>
+
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">🧾</div>
+            <h3>Тексты и документы</h3>
+            <p>Планы, справки, положения, выступления, сценарии, тексты по воспитательной работе — нужно быстро и аккуратно.</p>
+          </div>
+
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">💬</div>
+            <h3>Коммуникация с родителями</h3>
+            <p>Сообщения, объявления, памятки, анкеты, приглашения, классные часы — хочется формулировать спокойно и понятно.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="badge">Для кого это подойдёт</div>
+          <h2 class="section-title">Под разные роли — с конкретикой по задачам</h2>
+          <p class="section-subtitle">
+            Важно, чтобы вы сразу понимали: что именно можно сделать быстрее и проще именно в вашей работе.
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">👩‍🏫</div>
+            <h3>Учитель-предметник</h3>
+            <p>Проверочные, самостоятельные, задания, объяснение темы, презентации, карточки, тесты + ответы.</p>
+          </div>
+
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">📋</div>
+            <h3>Заместитель директора</h3>
+            <p>Планы, справки, выступления, сценарии, положения, документы, тексты по воспитательной работе.</p>
+          </div>
+
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">🧑‍🤝‍🧑</div>
+            <h3>Классный руководитель</h3>
+            <p>Сообщения родителям, классные часы, памятки, объявления, анкеты, организационные тексты, сценарии бесед.</p>
+          </div>
+
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">💡</div>
+            <h3>Другие задачи</h3>
+            <p>Сайты для курсов/проектов, страницы под продукт, генераторы под вашу механику, шаблоны школьных текстов.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================
+         ЧТО ВЫ ПОЛУЧИТЕ (результаты)
+         ========================= -->
+    <section class="section" id="results">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="badge">Результат</div>
+          <h2 class="section-title">Что вы получите</h2>
+          <p class="section-subtitle">
+            Не «материалы вообще», а понятную основу, с которой можно сразу работать.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">📌</div>
+            <h3>Готовую основу</h3>
+            <p>Структуру, заготовку, шаблон или генератор — чтобы не начинать с пустого листа.</p>
+          </div>
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">🧠</div>
+            <h3>Под вашу роль</h3>
+            <p>Формулировки и логика под школу: предмет, класс, родители, документы, воспитательная работа.</p>
+          </div>
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">🪄</div>
+            <h3>Экономию времени</h3>
+            <p>Меньше рутины на подготовке и переписке — больше сил на урок и детей.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================
+         ПОЧЕМУ ЭТО НЕ ПРОСТО “ОТКРЫТЬ CHATGPT”
+         ========================= -->
+    <section class="section" id="why">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="badge">Доверие</div>
+          <h2 class="section-title">Почему это не «просто открыть ChatGPT»</h2>
+          <p class="section-subtitle">
+            ИИ — это инструмент. Вопрос в том, <strong>как</strong> вы его используете и что получаете на выходе.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">🧩</div>
+            <h3>Школьный контекст</h3>
+            <p>Класс, предмет, возраст, формат работы, требования к текстам — учтены сразу, а не «догадываемся по ходу».</p>
+          </div>
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">🧱</div>
+            <h3>Не «текст», а заготовка</h3>
+            <p>Вы получаете структуру, шаблон или инструмент, который можно использовать и повторять в работе.</p>
+          </div>
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">🛠️</div>
+            <h3>Адаптация под задачу</h3>
+            <p>Подбираем формат: генератор, шаблон, страница/сайт, сценарий, документ — под вашу цель.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section cta-section" id="custom">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="badge">Индивидуальное решение</div>
+          <h2 class="section-title">Опишите задачу своими словами — я подскажу, что лучше собрать</h2>
+          <p class="section-subtitle">
+            Не нужно технического задания. Можно просто написать: <strong>что хотите упростить</strong> и <strong>что нужно получить</strong>.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card cta-wrap" data-reveal>
+            <div class="info-card" style="padding:0;">
+              <h3>Что можно заказать</h3>
+              <ul>
+                <li><strong>генератор под задачу</strong> (например: проверочные/карточки/сообщения/документы);</li>
+                <li><strong>шаблон / заготовка</strong> (структура текста, сценарий, план, памятка);</li>
+                <li><strong>сайт / страница</strong> под проект, курс или продукт (аккуратно и по делу);</li>
+                <li><strong>индивидуальное решение</strong> под роль и рабочий процесс (учитель / зам. директора / классный руководитель).</li>
+              </ul>
+
+              <div class="chip-row">
+                <span class="chip">Генераторы</span>
+                <span class="chip">Шаблоны</span>
+                <span class="chip">Сайты</span>
+                <span class="chip">Под вашу роль</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card simple-request-box" data-reveal>
+            <h3 style="margin-top:0; margin-bottom: 10px; font-size: 28px; letter-spacing:-0.03em;">Сформировать текст заявки</h3>
+            <p class="section-subtitle" style="font-size:16px; margin-bottom: 18px;">
+              Опишите задачу простыми словами. Мы <strong>сформируем текст</strong>, который вы сможете <strong>скопировать</strong> и отправить мне в мессенджер/почту.
+            </p>
+
+            <div class="form-grid">
+              <div class="field full">
+                <label for="simpleRequestText">Ваш запрос</label>
+                <textarea id="simpleRequestText" placeholder="Например: нужен генератор тестов по русскому языку для 6 класса с ответами, либо сайт для моего курса"></textarea>
+                <div class="error-note" id="simpleRequestTextError" aria-live="polite"></div>
+              </div>
+
+              <div class="field full">
+                <label for="simpleRequestEmail">Электронная почта</label>
+                <input id="simpleRequestEmail" type="email" placeholder="Например: primer@mail.ru">
+                <div class="error-note" id="simpleRequestEmailError" aria-live="polite"></div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn-primary" type="button" id="buildSimpleRequestBtn">Сформировать текст</button>
+              <button class="btn btn-secondary" type="button" id="copySimpleRequestBtn">Сформировать и копировать</button>
+              <button class="btn btn-ghost" type="button" id="clearSimpleRequestBtn">Очистить</button>
+              <a class="btn btn-accent" href="https://max.ru/join/i9ON0DBx0akIF69KxNyGi7EHhz1u1j7v57m54R4p2PU" target="_blank" rel="noopener noreferrer">Написать в MAX</a>
+              <a class="btn btn-ghost" href="https://vk.com/club231971768" target="_blank" rel="noopener noreferrer">Написать во ВКонтакте</a>
+            </div>
+
+            <div class="success-note" id="simpleRequestSuccess">Текст заявки скопирован.</div>
+
+            <div class="output-box" id="simpleRequestOutputBox">
+              <h4>Текст заявки</h4>
+              <pre id="simpleRequestOutput"></pre>
+            </div>
+
+            <div class="helper-note">
+              Можно так: «Хочу упростить подготовку к теме … в … классе. Нужны карточки + проверочная с ответами» или
+              «Нужны сообщения родителям на разные ситуации» или «Нужен сайт для школьного проекта/курса».
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="badge">Процесс работы</div>
+          <h2 class="section-title">Как всё происходит — быстро и по делу</h2>
+          <p class="section-subtitle">
+            Вы описываете задачу. Я предлагаю формат. Вы получаете основу/инструмент, который можно использовать в работе.
+          </p>
+        </div>
+
+        <div class="steps">
+          <div class="card step-card" data-reveal>
+            <div class="step-number">1</div>
+            <h3>Пишете задачу своими словами</h3>
+            <p>Что хотите упростить: проверочные, сообщения родителям, план, справка, сценарий, сайт — как удобно.</p>
+          </div>
+
+          <div class="card step-card" data-reveal>
+            <div class="step-number">2</div>
+            <h3>Я предлагаю формат</h3>
+            <p>Генератор / шаблон / сайт / индивидуальная сборка — чтобы результат был применим прямо «в школе».</p>
+          </div>
+
+          <div class="card step-card" data-reveal>
+            <div class="step-number">3</div>
+            <h3>Вы получаете готовую основу</h3>
+            <p>Текст/структуру/инструмент — и дальше используете это повторно, экономя время на рутине.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="courses">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="badge">Обучение</div>
+          <h2 class="section-title">Хочется научиться делать это самостоятельно?</h2>
+          <p class="section-subtitle">
+            Я готовлю мини‑курсы и большой курс по нейросетям для педагогов и школьных специалистов.
+            Цель — чтобы вы <strong>перестали бояться формулировок</strong> и начали быстро делать школьные задачи с ИИ: проверочные, презентации, сообщения, планы и документы.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">🎓</div>
+            <h3>Мини-курсы</h3>
+            <p>Короткие практические модули: как делать проверочные, тесты, презентации, карточки, сообщения родителям и школьные тексты быстрее.</p>
+          </div>
+
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">📚</div>
+            <h3>Большой курс</h3>
+            <p>Системно и спокойно: от «как писать запрос» до «как получать стабильный результат под школьные задачи».</p>
+          </div>
+
+          <div class="card info-card" data-reveal>
+            <div class="feature-icon">🧩</div>
+            <h3>Только практика</h3>
+            <p>Без лишней теории: вы выходите с набором шаблонов, промптов и привычкой делать задачи быстрее.</p>
+          </div>
+        </div>
+
+        <div class="card info-card" style="margin-top:24px;" data-reveal>
+          <h3>Что вы сможете после обучения</h3>
+          <ul>
+            <li>быстро собирать проверочные/самостоятельные/тесты с ответами;</li>
+            <li>делать объяснение темы и презентации без «воды»;</li>
+            <li>писать сообщения родителям и тексты для классных часов спокойным тоном;</li>
+            <li>готовить планы, справки, выступления и школьные документы аккуратно и структурно.</li>
+          </ul>
+
+          <div class="actions" style="margin-top:18px;">
+            <button class="btn btn-primary" type="button" id="openCourseModalBtn">Хочу узнать о курсе первой</button>
+            <a class="btn btn-secondary" href="#custom">Сначала хочу инструмент под задачу</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================
+         FAQ: снимаем возражения
+         ========================= -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="badge">FAQ</div>
+          <h2 class="section-title">Частые вопросы</h2>
+          <p class="section-subtitle">Коротко отвечаю на то, что обычно мешает написать или начать.</p>
+        </div>
+
+        <div class="faq" data-reveal>
+          <details>
+            <summary>Нужно ли уметь пользоваться нейросетями? <span>+</span></summary>
+            <div class="faq-body">
+              Нет. Если вы заказываете инструмент/шаблон — достаточно описать задачу своими словами.
+              Если вы идёте учиться — начнём с базовых формулировок и быстро выйдем на практику.
+            </div>
+          </details>
+
+          <details>
+            <summary>Это только для учителя‑предметника? <span>+</span></summary>
+            <div class="faq-body">
+              Нет. Подходит и для заместителя директора, и для классного руководителя, и для школьных специалистов:
+              планы, справки, положения, сценарии, сообщения родителям, классные часы, документы и другие школьные тексты.
+            </div>
+          </details>
+
+          <details>
+            <summary>Что делать, если я не умею формулировать запрос? <span>+</span></summary>
+            <div class="faq-body">
+              Это нормально. Напишите, что хотите упростить и какой результат нужен (пример: «проверочная с ответами»,
+              «сообщение родителям», «план воспитательной работы»). Я помогу уточнить и выбрать формат.
+            </div>
+          </details>
+
+          <details>
+            <summary>Что лучше: заказать решение или пойти учиться? <span>+</span></summary>
+            <div class="faq-body">
+              Если нужно «быстро закрыть задачу» — заказывайте инструмент/шаблон/сайт.
+              Если хотите регулярно делать такие вещи сами — лучше обучение (или комбинировать: сначала решение, потом курс).
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contacts">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="badge">Контакты и площадки</div>
+          <h2 class="section-title">Где я делюсь практикой</h2>
+          <p class="section-subtitle">
+            Здесь вы сможете смотреть примеры, идеи, разборы и следить за запуском новых продуктов.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card social-card" data-reveal>
+            <div class="social-badge">VK</div>
+            <h3>ВКонтакте</h3>
+            <p>Основной контент, примеры, посты и разборы.</p>
+            <a class="btn btn-primary" href="https://vk.com/club231971768" target="_blank" rel="noopener noreferrer">Перейти в ВКонтакте</a>
+          </div>
+
+          <div class="card social-card" data-reveal>
+            <div class="social-badge">TG</div>
+            <h3>Telegram</h3>
+            <p>Быстрые материалы, полезные заметки и анонсы.</p>
+            <a class="btn btn-secondary" href="https://t.me/marialdosina" target="_blank" rel="noopener noreferrer">Перейти в Telegram</a>
+          </div>
+
+          <div class="card social-card" data-reveal>
+            <div class="social-badge">MX</div>
+            <h3>MAX</h3>
+            <p>Дополнительная площадка для связи и материалов.</p>
+            <a class="btn btn-secondary" href="https://max.ru/join/i9ON0DBx0akIF69KxNyGi7EHhz1u1j7v57m54R4p2PU" target="_blank" rel="noopener noreferrer">Перейти в MAX</a>
+          </div>
+        </div>
+
+        <div class="card info-card" style="margin-top:24px;" data-reveal>
+          <h3>Что можно сделать дальше</h3>
+          <p>
+            Вы можете попробовать генераторы, оставить заявку на индивидуальное решение
+            или заранее записаться на будущий курс.
+          </p>
+
+          <div class="actions" style="margin-top:16px;">
+            <a class="btn btn-primary" href="#demo">Попробовать генераторы</a>
+            <a class="btn btn-secondary" href="#custom">Хочу инструмент под задачу</a>
+            <button class="btn btn-accent" type="button" id="openCourseModalBtnBottom">Хочу узнать о курсе первой</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="course-modal" id="courseModal">
+    <div class="course-modal-box">
+      <button class="close-modal" id="closeCourseModalBtn" type="button" aria-label="Закрыть">✕</button>
+      <h3>Заявка на будущий курс</h3>
+      <p>
+        Оставьте телефон и почту — мы сформируем текст заявки, который вы сможете скопировать и отправить.
+        <strong>Никакой «тихой отправки» с сайта</strong> здесь нет: всё прозрачно.
+      </p>
+
+      <div class="form-grid">
+        <div class="field full">
+          <label for="coursePhone">Номер телефона</label>
+          <input id="coursePhone" type="tel" placeholder="+7 (___) ___-__-__">
+          <div class="error-note" id="coursePhoneError" aria-live="polite"></div>
+        </div>
+
+        <div class="field full">
+          <label for="courseEmail">Электронная почта</label>
+          <input id="courseEmail" type="email" placeholder="Например: primer@mail.ru">
+          <div class="error-note" id="courseEmailError" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" type="button" id="buildCourseRequestBtn">Сформировать текст</button>
+        <button class="btn btn-secondary" type="button" id="copyCourseRequestBtn">Сформировать и копировать</button>
+        <button class="btn btn-ghost" type="button" id="clearCourseRequestBtn">Очистить</button>
+      </div>
+
+      <div class="success-note" id="courseRequestSuccess">Текст заявки скопирован.</div>
+
+      <div class="output-box" id="courseRequestOutputBox">
+        <h4>Текст заявки</h4>
+        <pre id="courseRequestOutput"></pre>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>Учитель&Нейросети</strong>
+        <p>Практичные решения, демонстрации инструментов и обучение для современной школы.</p>
+      </div>
+
+      <div class="footer-links">
+        <a href="#demo">Генераторы</a>
+        <a href="#custom">Под заказ</a>
+        <a href="#courses">Обучение</a>
+        <a href="#contacts">Контакты</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ==========================================================
+       JS: устойчивость, честные действия, безопасные обработчики
+       ========================================================== */
+    const body = document.body;
+
+    /* Утилиты */
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+    function safeAddListener(el, eventName, handler, options) {
+      if (!el) return;
+      el.addEventListener(eventName, handler, options);
+    }
+
+    function withTry(fn, fallback) {
+      try {
+        return fn();
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    const storage = {
+      get(key, fallbackValue = null) {
+        return withTry(() => localStorage.getItem(key) ?? fallbackValue, fallbackValue);
+      },
+      set(key, value) {
+        return withTry(() => localStorage.setItem(key, value), undefined);
+      },
+    };
+
+    function showOutput(box, contentEl, content) {
+      if (!box || !contentEl) return;
+      contentEl.textContent = content;
+      box.classList.add("show");
+    }
+
+    function hideOutput(box) {
+      if (!box) return;
+      box.classList.remove("show");
+    }
+
+    function showSuccess(successEl, text = "Готово.") {
+      if (!successEl) return;
+      successEl.textContent = text;
+      successEl.classList.add("show");
+      window.setTimeout(() => successEl.classList.remove("show"), 1800);
+    }
+
+    function setError(inputEl, errorEl, message) {
+      if (inputEl) {
+        inputEl.setAttribute("aria-invalid", message ? "true" : "false");
+      }
+      if (!errorEl) return;
+      errorEl.textContent = message || "";
+      errorEl.classList.toggle("show", Boolean(message));
+    }
+
+    function clearError(inputEl, errorEl) {
+      setError(inputEl, errorEl, "");
+    }
+
+    function normalizeSpaces(s) {
+      return String(s || "").replace(/\s+/g, " ").trim();
+    }
+
+    function isValidEmail(email) {
+      const v = normalizeSpaces(email);
+      if (!v) return true; // поле может быть пустым там, где email не обязателен
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(v);
+    }
+
+    function normalizePhone(phone) {
+      return String(phone || "").replace(/[^\d+]/g, "").trim();
+    }
+
+    function isValidPhone(phone) {
+      const v = normalizePhone(phone);
+      if (!v) return false;
+      const digits = v.replace(/\D/g, "");
+      return digits.length >= 10 && digits.length <= 15;
+    }
+
+    /* Переключение темы (с try/catch для localStorage) */
+    const themeToggle = document.getElementById("themeToggle");
+
+    function applyTheme(theme) {
+      body.setAttribute("data-theme", theme);
+      storage.set("teacherAiTheme", theme);
+      if (themeToggle) themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
+    }
+
+    const savedTheme = storage.get("teacherAiTheme", "light") || "light";
+    applyTheme(savedTheme);
+
+    safeAddListener(themeToggle, "click", () => {
+      const current = body.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    /* Плавное появление блоков (с fallback, если IntersectionObserver недоступен) */
+    const revealElements = $$("[data-reveal]");
+    if ("IntersectionObserver" in window) {
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealElements.forEach((el) => revealObserver.observe(el));
+    } else {
+      revealElements.forEach((el) => el.classList.add("revealed"));
+    }
+
+    /* Табы генераторов */
+    const tabButtons = $$(".tab-btn");
+    const toolPanels = $$(".tool-panel");
+
+    tabButtons.forEach((btn) => {
+      safeAddListener(btn, "click", () => {
+        const targetId = btn.dataset.tab;
+        if (!targetId) return;
+
+        tabButtons.forEach((item) => item.classList.remove("active"));
+        toolPanels.forEach((panel) => panel.classList.remove("active"));
+
+        btn.classList.add("active");
+        const targetPanel = document.getElementById(targetId);
+        if (targetPanel) targetPanel.classList.add("active");
+      });
+    });
+
+    /* Копирование: clipboard API + fallback */
+    async function copyText(text, successEl) {
+      const value = String(text || "");
+      if (!value.trim()) return false;
+
+      const canUseClipboard = Boolean(navigator.clipboard && typeof navigator.clipboard.writeText === "function");
+      if (canUseClipboard) {
+        try {
+          await navigator.clipboard.writeText(value);
+          showSuccess(successEl, "Текст скопирован.");
+          return true;
+        } catch (e) {
+          // если браузер запретил — попробуем fallback
+        }
+      }
+
+      // Fallback: временный textarea + execCommand
+      const ta = document.createElement("textarea");
+      ta.value = value;
+      ta.setAttribute("readonly", "true");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      ta.style.top = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+
+      const ok = withTry(() => document.execCommand("copy"), false);
+      document.body.removeChild(ta);
+
+      if (ok) {
+        showSuccess(successEl, "Текст скопирован.");
+        return true;
+      }
+
+      alert("Не удалось скопировать текст. Попробуйте выделить и скопировать вручную.");
+      return false;
+    }
+
+    /* --------------------------
+       Генератор промптов
+       -------------------------- */
+    const buildPromptBtn = document.getElementById("buildPromptBtn");
+    const copyPromptBtn = document.getElementById("copyPromptBtn");
+    const clearPromptBtn = document.getElementById("clearPromptBtn");
+    const promptOutputBox = document.getElementById("promptOutputBox");
+    const promptOutput = document.getElementById("promptOutput");
+    const promptSuccess = document.getElementById("promptSuccess");
+
+    function generatePromptText() {
+      const subject = document.getElementById("promptSubject").value.trim();
+      const className = document.getElementById("promptClass").value.trim();
+      const topic = document.getElementById("promptTopic").value.trim();
+      const goal = document.getElementById("promptGoal").value.trim();
+      const extra = document.getElementById("promptExtra").value.trim();
+
+      if (!subject || !className || !topic || !goal) {
+        alert("Пожалуйста, заполните направление, класс или аудиторию, тему и результат, который нужно получить.");
+        return "";
+      }
+
+      let text = `Ты опытный специалист в сфере образования.\n`;
+      text += `Помоги подготовить материал по направлению "${subject}" для ${className}.\n\n`;
+      text += `Тема: ${topic}\n`;
+      text += `Что нужно получить: ${goal}\n\n`;
+      text += `Требования:\n`;
+      text += `- пиши на русском языке;\n`;
+      text += `- учитывай контекст и аудиторию;\n`;
+      text += `- делай формулировки понятными и применимыми на практике;\n`;
+      text += `- результат должен быть структурированным и готовым к использованию.\n`;
+
+      if (extra) {
+        text += `\nДополнительно учти: ${extra}\n`;
+      }
+
+      return text;
+    }
+
+    safeAddListener(buildPromptBtn, "click", () => {
+      const text = generatePromptText();
+      if (!text) return;
+      showOutput(promptOutputBox, promptOutput, text);
+    });
+
+    safeAddListener(copyPromptBtn, "click", () => {
+      const text = promptOutput.textContent || generatePromptText();
+      if (!text) return;
+      showOutput(promptOutputBox, promptOutput, text);
+      copyText(text, promptSuccess);
+    });
+
+    safeAddListener(clearPromptBtn, "click", () => {
+      const ids = ["promptSubject", "promptClass", "promptTopic", "promptGoal", "promptExtra"];
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      hideOutput(promptOutputBox);
+      if (promptOutput) promptOutput.textContent = "";
+      if (promptSuccess) promptSuccess.classList.remove("show");
+    });
+
+    /* --------------------------
+       Генератор уроков
+       -------------------------- */
+    const buildLessonBtn = document.getElementById("buildLessonBtn");
+    const copyLessonBtn = document.getElementById("copyLessonBtn");
+    const clearLessonBtn = document.getElementById("clearLessonBtn");
+    const lessonOutputBox = document.getElementById("lessonOutputBox");
+    const lessonOutput = document.getElementById("lessonOutput");
+    const lessonSuccess = document.getElementById("lessonSuccess");
+
+    function generateLessonText() {
+      const subject = document.getElementById("lessonSubject").value.trim();
+      const className = document.getElementById("lessonClass").value.trim();
+      const topic = document.getElementById("lessonTopic").value.trim();
+      const type = document.getElementById("lessonType").value;
+      const aim = document.getElementById("lessonAim").value.trim();
+      const time = document.getElementById("lessonTime").value.trim();
+      const details = document.getElementById("lessonDetails").value.trim();
+
+      if (!subject || !className || !topic || !aim) {
+        alert("Пожалуйста, заполните предмет, класс, тему и цель урока.");
+        return "";
+      }
+
+      let text = `ПЛАН УРОКА\n\n`;
+      text += `Предмет: ${subject}\n`;
+      text += `Класс: ${className}\n`;
+      text += `Тема: ${topic}\n`;
+      text += `Тип урока: ${type}\n`;
+      text += `Цель: ${aim}\n`;
+      text += `Продолжительность: ${time || "по умолчанию"}\n\n`;
+      text += `Рекомендуемая структура:\n`;
+      text += `1. Организационный момент\n`;
+      text += `2. Актуализация знаний\n`;
+      text += `3. Постановка темы и цели урока\n`;
+      text += `4. Основной этап работы\n`;
+      text += `5. Практическое задание\n`;
+      text += `6. Рефлексия\n`;
+      text += `7. Домашнее задание\n\n`;
+      text += `Что стоит включить:\n`;
+      text += `- понятное объяснение темы;\n`;
+      text += `- активность для учеников;\n`;
+      text += `- задание для закрепления;\n`;
+      text += `- понятный итог урока.\n`;
+
+      if (details) {
+        text += `\nДополнительно включить:\n${details}\n`;
+      }
+
+      return text;
+    }
+
+    safeAddListener(buildLessonBtn, "click", () => {
+      const text = generateLessonText();
+      if (!text) return;
+      showOutput(lessonOutputBox, lessonOutput, text);
+    });
+
+    safeAddListener(copyLessonBtn, "click", () => {
+      const text = lessonOutput.textContent || generateLessonText();
+      if (!text) return;
+      showOutput(lessonOutputBox, lessonOutput, text);
+      copyText(text, lessonSuccess);
+    });
+
+    safeAddListener(clearLessonBtn, "click", () => {
+      const ids = ["lessonSubject", "lessonClass", "lessonTopic", "lessonAim", "lessonTime", "lessonDetails"];
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      const lessonType = document.getElementById("lessonType");
+      if (lessonType) lessonType.selectedIndex = 0;
+      hideOutput(lessonOutputBox);
+      if (lessonOutput) lessonOutput.textContent = "";
+      if (lessonSuccess) lessonSuccess.classList.remove("show");
+    });
+
+    /* --------------------------
+       Генератор тестов/проверочных/самостоятельных
+       -------------------------- */
+    const buildTestBtn = document.getElementById("buildTestBtn");
+    const copyTestBtn = document.getElementById("copyTestBtn");
+    const clearTestBtn = document.getElementById("clearTestBtn");
+    const testOutputBox = document.getElementById("testOutputBox");
+    const testOutput = document.getElementById("testOutput");
+    const testSuccess = document.getElementById("testSuccess");
+
+    function generateTestText() {
+      const subject = document.getElementById("testSubject").value.trim();
+      const className = document.getElementById("testClass").value.trim();
+      const topic = document.getElementById("testTopic").value.trim();
+      const format = document.getElementById("testFormat").value;
+      const count = document.getElementById("testCount").value.trim();
+      const level = document.getElementById("testLevel").value;
+      const details = document.getElementById("testDetails").value.trim();
+
+      if (!subject || !className || !topic || !count) {
+        alert("Пожалуйста, заполните предмет, класс, тему и количество заданий.");
+        return "";
+      }
+
+      let text = `Ты опытный учитель и методист.\n`;
+      text += `Составь ${format.toLowerCase()} по предмету "${subject}" для ${className}.\n\n`;
+      text += `Тема: ${topic}\n`;
+      text += `Количество заданий: ${count}\n`;
+      text += `Уровень: ${level}\n\n`;
+      text += `Требования:\n`;
+      text += `- задания должны соответствовать уровню ${className};\n`;
+      text += `- формулировки должны быть короткими и понятными;\n`;
+      text += `- оформи материал аккуратно;\n`;
+      text += `- добавь ответы отдельно.\n`;
+
+      if (details) {
+        text += `\nДополнительно учти:\n${details}\n`;
+      }
+
+      return text;
+    }
+
+    safeAddListener(buildTestBtn, "click", () => {
+      const text = generateTestText();
+      if (!text) return;
+      showOutput(testOutputBox, testOutput, text);
+    });
+
+    safeAddListener(copyTestBtn, "click", () => {
+      const text = testOutput.textContent || generateTestText();
+      if (!text) return;
+      showOutput(testOutputBox, testOutput, text);
+      copyText(text, testSuccess);
+    });
+
+    safeAddListener(clearTestBtn, "click", () => {
+      const ids = ["testSubject", "testClass", "testTopic", "testDetails"];
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      const testCount = document.getElementById("testCount");
+      if (testCount) testCount.value = "8";
+      const testFormat = document.getElementById("testFormat");
+      const testLevel = document.getElementById("testLevel");
+      if (testFormat) testFormat.selectedIndex = 0;
+      if (testLevel) testLevel.selectedIndex = 0;
+      hideOutput(testOutputBox);
+      if (testOutput) testOutput.textContent = "";
+      if (testSuccess) testSuccess.classList.remove("show");
+    });
+
+    /* --------------------------
+       Генератор презентаций
+       -------------------------- */
+    const buildPresBtn = document.getElementById("buildPresBtn");
+    const copyPresBtn = document.getElementById("copyPresBtn");
+    const clearPresBtn = document.getElementById("clearPresBtn");
+    const presOutputBox = document.getElementById("presOutputBox");
+    const presOutput = document.getElementById("presOutput");
+    const presSuccess = document.getElementById("presSuccess");
+
+    function generatePresentationText() {
+      const subject = document.getElementById("presSubject").value.trim();
+      const className = document.getElementById("presClass").value.trim();
+      const topic = document.getElementById("presTopic").value.trim();
+      const slides = document.getElementById("presSlides").value.trim();
+      const goal = document.getElementById("presGoal").value.trim();
+      const style = document.getElementById("presStyle").value;
+      const details = document.getElementById("presDetails").value.trim();
+
+      if (!subject || !className || !topic || !slides) {
+        alert("Пожалуйста, заполните предмет, класс, тему и количество слайдов.");
+        return "";
+      }
+
+      let text = `Ты опытный педагог и методист.\n`;
+      text += `Составь структуру презентации по предмету "${subject}" для ${className}.\n\n`;
+      text += `Тема: ${topic}\n`;
+      text += `Количество слайдов: ${slides}\n`;
+      text += `Цель презентации: ${goal || "объяснение темы"}\n`;
+      text += `Стиль: ${style}\n\n`;
+      text += `Нужно:\n`;
+      text += `- прописать логику презентации по слайдам;\n`;
+      text += `- указать, что должно быть на каждом слайде;\n`;
+      text += `- сделать подачу понятной для школьников;\n`;
+      text += `- при необходимости добавить вопросы или мини-задания.\n`;
+
+      if (details) {
+        text += `\nДополнительно включить:\n${details}\n`;
+      }
+
+      return text;
+    }
+
+    safeAddListener(buildPresBtn, "click", () => {
+      const text = generatePresentationText();
+      if (!text) return;
+      showOutput(presOutputBox, presOutput, text);
+    });
+
+    safeAddListener(copyPresBtn, "click", () => {
+      const text = presOutput.textContent || generatePresentationText();
+      if (!text) return;
+      showOutput(presOutputBox, presOutput, text);
+      copyText(text, presSuccess);
+    });
+
+    safeAddListener(clearPresBtn, "click", () => {
+      const ids = ["presSubject", "presClass", "presTopic", "presGoal", "presDetails"];
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      const presSlides = document.getElementById("presSlides");
+      if (presSlides) presSlides.value = "8";
+      const presStyle = document.getElementById("presStyle");
+      if (presStyle) presStyle.selectedIndex = 0;
+      hideOutput(presOutputBox);
+      if (presOutput) presOutput.textContent = "";
+      if (presSuccess) presSuccess.classList.remove("show");
+    });
+
+    /* --------------------------
+       Простая заявка (сформировать/скопировать)
+       -------------------------- */
+    const buildSimpleRequestBtn = document.getElementById("buildSimpleRequestBtn");
+    const copySimpleRequestBtn = document.getElementById("copySimpleRequestBtn");
+    const clearSimpleRequestBtn = document.getElementById("clearSimpleRequestBtn");
+    const simpleRequestOutputBox = document.getElementById("simpleRequestOutputBox");
+    const simpleRequestOutput = document.getElementById("simpleRequestOutput");
+    const simpleRequestSuccess = document.getElementById("simpleRequestSuccess");
+
+    const simpleRequestTextEl = document.getElementById("simpleRequestText");
+    const simpleRequestEmailEl = document.getElementById("simpleRequestEmail");
+    const simpleRequestTextError = document.getElementById("simpleRequestTextError");
+    const simpleRequestEmailError = document.getElementById("simpleRequestEmailError");
+
+    function generateSimpleRequestText() {
+      const requestText = normalizeSpaces(simpleRequestTextEl?.value);
+      const email = normalizeSpaces(simpleRequestEmailEl?.value);
+
+      clearError(simpleRequestTextEl, simpleRequestTextError);
+      clearError(simpleRequestEmailEl, simpleRequestEmailError);
+
+      if (!requestText) {
+        setError(simpleRequestTextEl, simpleRequestTextError, "Пожалуйста, опишите задачу (можно коротко).");
+        return "";
+      }
+
+      if (email && !isValidEmail(email)) {
+        setError(simpleRequestEmailEl, simpleRequestEmailError, "Похоже, email указан с ошибкой. Проверьте формат.");
+        return "";
+      }
+
+      let text = `Здравствуйте!\n\n`;
+      text += `Мне нужен следующий инструмент / сайт / генератор:\n${requestText}\n\n`;
+      if (email) {
+        text += `Моя электронная почта: ${email}\n\n`;
+      }
+      text += `Буду рада обратной связи.`;
+
+      return text;
+    }
+
+    safeAddListener(buildSimpleRequestBtn, "click", () => {
+      const text = generateSimpleRequestText();
+      if (!text) return;
+      showOutput(simpleRequestOutputBox, simpleRequestOutput, text);
+    });
+
+    safeAddListener(copySimpleRequestBtn, "click", async () => {
+      const text = simpleRequestOutput.textContent || generateSimpleRequestText();
+      if (!text) return;
+      showOutput(simpleRequestOutputBox, simpleRequestOutput, text);
+      await copyText(text, simpleRequestSuccess);
+    });
+
+    safeAddListener(clearSimpleRequestBtn, "click", () => {
+      if (simpleRequestTextEl) simpleRequestTextEl.value = "";
+      if (simpleRequestEmailEl) simpleRequestEmailEl.value = "";
+      clearError(simpleRequestTextEl, simpleRequestTextError);
+      clearError(simpleRequestEmailEl, simpleRequestEmailError);
+      hideOutput(simpleRequestOutputBox);
+      if (simpleRequestOutput) simpleRequestOutput.textContent = "";
+      if (simpleRequestSuccess) simpleRequestSuccess.classList.remove("show");
+    });
+
+    /* --------------------------
+       Модальное окно курса: Esc, клик по фону, блокировка скролла
+       -------------------------- */
+    const courseModal = document.getElementById("courseModal");
+    const openCourseModalBtn = document.getElementById("openCourseModalBtn");
+    const openCourseModalBtnBottom = document.getElementById("openCourseModalBtnBottom");
+    const closeCourseModalBtn = document.getElementById("closeCourseModalBtn");
+
+    function openCourseModal() {
+      if (!courseModal) return;
+      courseModal.classList.add("show");
+      body.classList.add("modal-open");
+    }
+
+    function closeCourseModal() {
+      if (!courseModal) return;
+      courseModal.classList.remove("show");
+      body.classList.remove("modal-open");
+    }
+
+    safeAddListener(openCourseModalBtn, "click", openCourseModal);
+    safeAddListener(openCourseModalBtnBottom, "click", openCourseModal);
+    safeAddListener(closeCourseModalBtn, "click", closeCourseModal);
+
+    safeAddListener(courseModal, "click", (e) => {
+      if (e.target === courseModal) closeCourseModal();
+    });
+
+    safeAddListener(document, "keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (courseModal && courseModal.classList.contains("show")) closeCourseModal();
+    });
+
+    /* --------------------------
+       Заявка на курс (сформировать/скопировать)
+       -------------------------- */
+    const buildCourseRequestBtn = document.getElementById("buildCourseRequestBtn");
+    const copyCourseRequestBtn = document.getElementById("copyCourseRequestBtn");
+    const clearCourseRequestBtn = document.getElementById("clearCourseRequestBtn");
+    const courseRequestOutputBox = document.getElementById("courseRequestOutputBox");
+    const courseRequestOutput = document.getElementById("courseRequestOutput");
+    const courseRequestSuccess = document.getElementById("courseRequestSuccess");
+
+    const coursePhoneEl = document.getElementById("coursePhone");
+    const courseEmailEl = document.getElementById("courseEmail");
+    const coursePhoneError = document.getElementById("coursePhoneError");
+    const courseEmailError = document.getElementById("courseEmailError");
+
+    function generateCourseRequestText() {
+      const phoneRaw = normalizeSpaces(coursePhoneEl?.value);
+      const email = normalizeSpaces(courseEmailEl?.value);
+
+      clearError(coursePhoneEl, coursePhoneError);
+      clearError(courseEmailEl, courseEmailError);
+
+      if (!phoneRaw) {
+        setError(coursePhoneEl, coursePhoneError, "Укажите номер телефона (можно без скобок и пробелов).");
+        return "";
+      }
+      if (!isValidPhone(phoneRaw)) {
+        setError(coursePhoneEl, coursePhoneError, "Похоже, номер слишком короткий. Проверьте, пожалуйста.");
+        return "";
+      }
+      if (!email) {
+        setError(courseEmailEl, courseEmailError, "Укажите электронную почту, чтобы я могла написать вам о старте.");
+        return "";
+      }
+      if (!isValidEmail(email)) {
+        setError(courseEmailEl, courseEmailError, "Похоже, email указан с ошибкой. Проверьте формат.");
+        return "";
+      }
+
+      let text = `Здравствуйте!\n\n`;
+      text += `Хочу оставить заявку на будущий курс по нейросетям.\n`;
+      text += `Номер телефона: ${phoneRaw}\n`;
+      text += `Электронная почта: ${email}\n\n`;
+      text += `Буду рада получить информацию о запуске.`;
+
+      return text;
+    }
+
+    safeAddListener(buildCourseRequestBtn, "click", () => {
+      const text = generateCourseRequestText();
+      if (!text) return;
+      showOutput(courseRequestOutputBox, courseRequestOutput, text);
+    });
+
+    safeAddListener(copyCourseRequestBtn, "click", async () => {
+      const text = courseRequestOutput.textContent || generateCourseRequestText();
+      if (!text) return;
+      showOutput(courseRequestOutputBox, courseRequestOutput, text);
+      await copyText(text, courseRequestSuccess);
+    });
+
+    safeAddListener(clearCourseRequestBtn, "click", () => {
+      if (coursePhoneEl) coursePhoneEl.value = "";
+      if (courseEmailEl) courseEmailEl.value = "";
+      clearError(coursePhoneEl, coursePhoneError);
+      clearError(courseEmailEl, courseEmailError);
+      hideOutput(courseRequestOutputBox);
+      if (courseRequestOutput) courseRequestOutput.textContent = "";
+      if (courseRequestSuccess) courseRequestSuccess.classList.remove("show");
+    });
+  </script>
+</body>
+</html>
